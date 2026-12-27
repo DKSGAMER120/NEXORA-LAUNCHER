@@ -1,0 +1,24 @@
+{
+  "name": "ANDROID_BALANCED",
+  "targetRamGB": 4,
+  "priority": "balanced",
+  "launcherAnimations": "reduced",
+  "launcherCache": "bounded",
+  "monitorThermals": true,
+  "adaptiveGraphics": true,
+  "gameDefaults": {
+    "renderDistance": 6,
+    "simulationDistance": 4,
+    "particles": "decreased",
+    "clouds": false,
+    "mipmapLevels": 0,
+    "vsync": true
+  },
+  "guardrails": {
+    "respectAndroidHeapLimit": true,
+    "neverOverclock": true,
+    "neverDisableThermalProtection": true,
+    "neverKillOtherApps": true
+  },
+  "notes": "Suggested starting values only. The engine and device may require lower settings."
+}
