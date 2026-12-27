@@ -14,47 +14,67 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-engine-baseline-\${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-upstream-baseline:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
     steps:
       - name: Checkout NEXORA
         uses: actions/checkout@v4
 
-      - name: Checkout Amethyst engine source
+      - name: Checkout reviewed Amethyst engine revision
         uses: actions/checkout@v4
         with:
           repository: AngelAuraMC/Amethyst-Android
+          ref: b0c24f8b7646aeda6dba23bdbb1c71d778ef904f
           path: upstream/amethyst
           submodules: recursive
-          # This is a baseline build only. Pin a reviewed upstream commit before release.
+          fetch-depth: 0
 
-      - name: Set up JDK
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
+      - name: Set up Android SDK and native toolchain
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: 'platform-tools platforms;android-37 build-tools;37.0.0 ndk;27.3.13750724'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-
-      - name: Build upstream debug baseline
+      - name: Build real upstream Java launcher
         working-directory: upstream/amethyst
+        env:
+          ANDROID_NDK_HOME: \${{ env.ANDROID_HOME }}/ndk/27.3.13750724
+          ANDROID_NDK_ROOT: \${{ env.ANDROID_HOME }}/ndk/27.3.13750724
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app_pojavlauncher:assembleDebug
+          ./gradlew --no-daemon --stacktrace :app_pojavlauncher:assembleDebug
 
-      - name: Upload upstream baseline for integration testing
+      - name: Verify APK is a valid non-empty Android package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find upstream/amethyst/app_pojavlauncher/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -size +1M)
+          if [ "\${#apks[@]}" -eq 0 ]; then
+            echo "No APK larger than 1 MiB was produced."
+            exit 1
+          fi
+          for apk in "\${apks[@]}"; do
+            echo "APK: $apk"
+            ls -lh "$apk"
+            unzip -t "$apk"
+            sha256sum "$apk"
+          done
+
+      - name: Upload verified upstream baseline (not yet NEXORA-branded)
         uses: actions/upload-artifact@v4
         with:
-          name: amethyst-upstream-debug-baseline-NOT-NEXORA-RELEASE
+          name: NEXORA-ANDROID-ENGINE-BASELINE-\${{ github.run_number }}
           path: upstream/amethyst/app_pojavlauncher/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
