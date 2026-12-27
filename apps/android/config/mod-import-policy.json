@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "import": {
+    "allowedExtensions": [".jar"],
+    "userInitiatedOnly": true,
+    "useStorageAccessFramework": true,
+    "maxFileSizeMiB": 256,
+    "copyIntoAppSpecificProfileStorage": true,
+    "verifyArchiveStructure": true,
+    "rejectPathTraversal": true,
+    "rejectDuplicateEntries": true,
+    "rejectUnexpectedCompressionRatio": true,
+    "calculateSha256": true
+  },
+  "activation": {
+    "disabledByDefault": true,
+    "requireExplicitUserConfirmation": true,
+    "showThirdPartyCodeWarning": true,
+    "checkMinecraftVersion": true,
+    "checkLoaderCompatibility": true,
+    "checkDeclaredDependencies": true,
+    "unknownMetadataBehavior": "show-warning-and-keep-disabled"
+  },
+  "recovery": {
+    "backupProfileBeforeChange": true,
+    "preserveOriginalImportedFile": true,
+    "neverDeleteWorldsOrOtherProfiles": true,
+    "requireConfirmationBeforeRemoval": true
+  },
+  "notice": "Archive checks and metadata checks do not prove a mod is safe. Mods execute as third-party code inside the game process."
+}
