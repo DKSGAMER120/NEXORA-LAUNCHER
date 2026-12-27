@@ -1,0 +1,13 @@
+{
+  "name": "WINDOWS_LOW_END",
+  "priority": "fps",
+  "renderDistance": 4,
+  "simulationDistance": 3,
+  "graphics": "fast",
+  "particles": "minimal",
+  "clouds": false,
+  "vsync": false,
+  "fpsCap": 60,
+  "adaptiveRam": true,
+  "notes": "Example Minecraft Java settings. Validate supported options for each game version before applying."
+}
