@@ -1,0 +1,24 @@
+{
+  "name": "ANDROID_PERFORMANCE",
+  "targetRamGB": 6,
+  "priority": "frame-pacing",
+  "launcherAnimations": "minimal",
+  "launcherCache": "bounded",
+  "monitorThermals": true,
+  "adaptiveGraphics": true,
+  "gameDefaults": {
+    "renderDistance": 8,
+    "simulationDistance": 5,
+    "particles": "decreased",
+    "clouds": false,
+    "mipmapLevels": 0,
+    "vsync": false
+  },
+  "guardrails": {
+    "respectAndroidHeapLimit": true,
+    "neverOverclock": true,
+    "neverDisableThermalProtection": true,
+    "neverKillOtherApps": true
+  },
+  "notes": "Not a maximum-FPS guarantee. Reduce settings automatically when memory pressure or thermal throttling is detected."
+}
