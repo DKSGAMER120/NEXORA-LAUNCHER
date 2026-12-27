@@ -1,0 +1,12 @@
+{
+  "name": "ANDROID_LOW_RAM",
+  "targetRamGB": 2,
+  "priority": "fps",
+  "backgroundAnimations": false,
+  "launcherCache": "minimal",
+  "monitorThermals": true,
+  "adaptiveGraphics": true,
+  "fpsLimits": [30, 60, 90, 120],
+  "overclock": false,
+  "notes": "Targets are preferences, not guaranteed FPS or RAM usage. The engine must validate device and game support."
+}
