@@ -1,0 +1,60 @@
+name: NEXORA Android Engine Baseline
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "engines/android-java/**"
+      - "apps/android/mods/**"
+      - "apps/android/config/**"
+      - "docs/LEGAL-AND-SAFETY.md"
+      - ".github/workflows/android-engine-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-upstream-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout NEXORA
+        uses: actions/checkout@v4
+
+      - name: Checkout Amethyst engine source
+        uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-Android
+          path: upstream/amethyst
+          submodules: recursive
+          # This is a baseline build only. Pin a reviewed upstream commit before release.
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build upstream debug baseline
+        working-directory: upstream/amethyst
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app_pojavlauncher:assembleDebug
+
+      - name: Upload upstream baseline for integration testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: amethyst-upstream-debug-baseline-NOT-NEXORA-RELEASE
+          path: upstream/amethyst/app_pojavlauncher/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
