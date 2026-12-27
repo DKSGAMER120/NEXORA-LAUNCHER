@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexora.example/schemas/android-mod-profile.schema.json",
+  "title": "NEXORA Android Mod Profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "profileId", "minecraftVersion", "loader", "mods"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "profileId": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "minecraftVersion": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "loader": { "enum": ["fabric", "quilt", "forge", "neoforge", "unknown"] },
+    "mods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["modId", "fileName", "enabled", "userImported"],
+        "properties": {
+          "modId": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "fileName": { "type": "string", "pattern": "^[^/\\\\]+\\.jar$" },
+          "version": { "type": "string", "maxLength": 80 },
+          "loader": { "enum": ["fabric", "quilt", "forge", "neoforge", "unknown"] },
+          "minecraftVersions": { "type": "array", "items": { "type": "string" } },
+          "dependencies": { "type": "array", "items": { "type": "string" } },
+          "enabled": { "type": "boolean" },
+          "userImported": { "const": true },
+          "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" }
+        }
+      }
+    }
+  }
+}
