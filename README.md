@@ -2,50 +2,36 @@
 
 **ENTER THE NEXT REALM**
 
-NEXORA Launcher is a multi-platform Minecraft launcher project.
+NEXORA is a multi-platform Minecraft launcher project focused on a custom VOID interface, adaptive performance controls and legally compliant engine integration.
 
 ## Platform plan
 
-- **Windows:** NEXORA desktop interface, Java Edition management, and integration with an officially installed Bedrock Edition.
-- **Android:** Java Edition launcher experience based on a compatible, maintained Pojav-derived upstream project. The current candidate is [Amethyst-Android](https://github.com/AngelAuraMC/Amethyst-Android), subject to compatibility and license review.
+- **Android:** Java Edition through the Amethyst-Android engine project, with NEXORA-owned UI and mod-management layers planned.
+- **Windows:** Java Edition management plus handoff to an officially installed Bedrock Edition.
 
-## Project status
+## Current Android status
 
-**v0.1.0 — Foundation**
+The earlier tiny APK was only a UI scaffold, not a functioning Minecraft launcher. The repository now includes:
+- An Amethyst upstream baseline build workflow for engine integration testing.
+- Android device compatibility and conservative memory-profile configuration.
+- Mod-manager behavior and safety requirements.
+- Legal, licensing and release-safety policy.
+- A staged Android integration roadmap.
 
-The repository currently contains the desktop UI starter, performance profile examples, and engine integration documentation. Game launching is not connected yet.
+**Important:** The upstream baseline artifact is not a NEXORA-branded release. The NEXORA UI-to-engine adapter still needs implementation, followed by physical-device tests.
 
 ## Repository layout
 
-- `apps/desktop` — React + TypeScript + Tauri 2 desktop app
-- `apps/android` — Android integration planning and future Kotlin host app
-- `engines/` — platform-specific Minecraft engine adapters
-- `performance/profiles/` — example device profiles
-- `docs/` — architecture, licensing and development notes
+- `apps/android` — Android host app, device policy and mod-manager design
+- `apps/desktop` — React + TypeScript + Tauri desktop app
+- `engines/android-java` — Android Java engine integration notes
+- `engines/java-desktop` — Windows Java engine plan
+- `engines/bedrock` — Windows Bedrock handoff plan
+- `performance/profiles` — adaptive performance presets
+- `docs` — architecture, legal policy and roadmap
 
-## Development
+## Legal and safety
 
-Requirements for the Windows desktop app:
-- Node.js LTS and npm
-- Rust toolchain
-- Microsoft C++ Build Tools
-- WebView2 Runtime
+NEXORA does not bundle Minecraft game files, proprietary assets or account credentials. Users must obtain the game through official channels. Third-party engine and mod licenses must be preserved. See [Legal and Safety](docs/LEGAL-AND-SAFETY.md).
 
-From `apps/desktop`:
-
-```powershell
-npm install
-npm run tauri dev
-```
-
-For a frontend-only preview:
-
-```powershell
-npm run dev
-```
-
-## Important
-
-NEXORA does not bundle or redistribute paid Minecraft game files, Microsoft account credentials, or proprietary game assets. Users must obtain and install games through official channels. Authentication and game-engine integrations must follow the relevant upstream licenses and platform terms.
-
-No FPS guarantee is made. Performance depends on the device, game version, graphics driver, thermal conditions and display refresh rate.
+No universal Android compatibility or fixed FPS guarantee is made. Actual support depends on Android API level, CPU architecture, GPU/renderer, available memory, game version and thermal conditions.
