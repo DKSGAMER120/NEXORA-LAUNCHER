@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "product": "NEXORA Android",
+  "android": {
+    "minimumApi": 26,
+    "minimumVersionLabel": "Android 8.0",
+    "runtimeChecks": [
+      "supported ABI",
+      "available storage",
+      "available memory",
+      "Android API level",
+      "required native libraries"
+    ]
+  },
+  "architectures": {
+    "allowList": ["arm64-v8a", "armeabi-v7a", "x86_64"],
+    "detectAtRuntime": true,
+    "unsupportedBehavior": "show-explanation-and-disable-launch"
+  },
+  "memoryProfiles": {
+    "low": {
+      "label": "LOW RAM",
+      "defaultHeapMiB": 512,
+      "maxHeapFractionOfMemoryClass": 0.35,
+      "renderDistance": 4,
+      "simulationDistance": 3,
+      "particles": "minimal",
+      "clouds": false,
+      "mipmapLevels": 0,
+      "useVsync": true
+    },
+    "balanced": {
+      "label": "BALANCED",
+      "defaultHeapMiB": 768,
+      "maxHeapFractionOfMemoryClass": 0.4,
+      "renderDistance": 6,
+      "simulationDistance": 4,
+      "particles": "decreased",
+      "clouds": false,
+      "mipmapLevels": 0,
+      "useVsync": true
+    },
+    "performance": {
+      "label": "PERFORMANCE",
+      "defaultHeapMiB": 1024,
+      "maxHeapFractionOfMemoryClass": 0.45,
+      "renderDistance": 8,
+      "simulationDistance": 5,
+      "particles": "decreased",
+      "clouds": false,
+      "mipmapLevels": 0,
+      "useVsync": false
+    }
+  },
+  "guardrails": {
+    "neverExceedAndroidHeapLimit": true,
+    "neverForceGpuOverclock": true,
+    "neverDisableThermalProtection": true,
+    "neverKillOtherAppsForPerformance": true,
+    "warnOnLowStorage": true,
+    "pauseDownloadsOnInsufficientStorage": true,
+    "restoreDefaultsAfterProfileFailure": true
+  },
+  "notes": [
+    "Profiles are conservative starting points, not guaranteed FPS settings.",
+    "Actual JVM heap must be capped using the device memory class and engine limits.",
+    "Do not apply desktop JVM flags to Android.",
+    "The game engine may impose stricter memory or architecture constraints."
+  ]
+}
