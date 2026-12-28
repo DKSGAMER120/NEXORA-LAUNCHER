@@ -2,9 +2,9 @@ name: NEXORA Native Windows Build
 on:
   push:
     branches: [main]
-    paths: ["windows/**","installer/windows/**","scripts/**","shared/**",".github/workflows/windows-native-build.yml"]
+    paths: ["windows/**","installer/windows/**","scripts/**","shared/**","global.json",".github/workflows/windows-native-build.yml"]
   pull_request:
-    paths: ["windows/**","installer/windows/**","scripts/**","shared/**",".github/workflows/windows-native-build.yml"]
+    paths: ["windows/**","installer/windows/**","scripts/**","shared/**","global.json",".github/workflows/windows-native-build.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,9 +20,17 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
+      - name: Verify pinned .NET SDK
+        shell: pwsh
+        run: |
+          dotnet --info
+          dotnet --list-sdks
+          dotnet --version
       - name: Restore and build native WinUI app
+        shell: pwsh
         run: |
           dotnet restore windows/NEXORA.Launcher/NEXORA.Launcher.csproj
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet build windows/NEXORA.Launcher/NEXORA.Launcher.csproj -c Release -p:Platform=x64 -v:diag *> build-diagnostic.log
           if ($LASTEXITCODE -ne 0) {
             Write-Host "===== XAML / MSBuild diagnostic matches ====="
