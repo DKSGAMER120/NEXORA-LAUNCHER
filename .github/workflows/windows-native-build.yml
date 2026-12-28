@@ -23,7 +23,12 @@ jobs:
       - name: Restore and build native WinUI app
         run: |
           dotnet restore windows/NEXORA.Launcher/NEXORA.Launcher.csproj
-          dotnet build windows/NEXORA.Launcher/NEXORA.Launcher.csproj -c Release -p:Platform=x64
+          dotnet build windows/NEXORA.Launcher/NEXORA.Launcher.csproj -c Release -p:Platform=x64 -v:diag *> build-diagnostic.log
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "===== XAML / MSBuild diagnostic matches ====="
+            Select-String -Path build-diagnostic.log -Pattern "error XAML|XamlCompiler|error MC|error XLS|MarkupCompile|Exception|failed" -Context 4,8 | Select-Object -Last 160
+            exit $LASTEXITCODE
+          }
       - name: Dump XAML compiler diagnostics on failure
         if: failure()
         shell: pwsh
@@ -36,6 +41,16 @@ jobs:
           Get-ChildItem $obj -Recurse -File -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -match "Xaml|Compiler|Error" -or $_.Extension -eq ".log" } |
             Select-Object -ExpandProperty FullName
+      - name: Upload build diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-Windows-Build-Diagnostics
+          path: |
+            build-diagnostic.log
+            windows/NEXORA.Launcher/obj/**
+          if-no-files-found: warn
+          retention-days: 7
       - name: Publish self-contained Windows app
         run: dotnet publish windows/NEXORA.Launcher/NEXORA.Launcher.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
       - name: Install Inno Setup
