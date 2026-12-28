@@ -24,6 +24,18 @@ jobs:
         run: |
           dotnet restore windows/NEXORA.Launcher/NEXORA.Launcher.csproj
           dotnet build windows/NEXORA.Launcher/NEXORA.Launcher.csproj -c Release -p:Platform=x64
+      - name: Dump XAML compiler diagnostics on failure
+        if: failure()
+        shell: pwsh
+        run: |
+          $obj = "windows/NEXORA.Launcher/obj"
+          Get-ChildItem $obj -Filter output.json -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+            Write-Host "===== XAML compiler output: $($_.FullName) ====="
+            Get-Content $_.FullName -Raw
+          }
+          Get-ChildItem $obj -Recurse -File -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match "Xaml|Compiler|Error" -or $_.Extension -eq ".log" } |
+            Select-Object -ExpandProperty FullName
       - name: Publish self-contained Windows app
         run: dotnet publish windows/NEXORA.Launcher/NEXORA.Launcher.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
       - name: Install Inno Setup
