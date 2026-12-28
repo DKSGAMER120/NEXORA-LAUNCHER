@@ -44,6 +44,33 @@ jobs:
       - name: Install frontend dependencies
         run: npm install
 
+      - name: Generate NEXORA Windows icon
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $iconDir = "src-tauri/icons"
+          New-Item -ItemType Directory -Force -Path $iconDir | Out-Null
+          $bmp = New-Object System.Drawing.Bitmap 256, 256
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+          $g.Clear([System.Drawing.Color]::FromArgb(8, 9, 13))
+          $font = New-Object System.Drawing.Font("Arial", 132, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+          $brush = New-Object System.Drawing.SolidBrush([System.Drawing.Color]::FromArgb(103, 213, 255))
+          $format = New-Object System.Drawing.StringFormat
+          $format.Alignment = [System.Drawing.StringAlignment]::Center
+          $format.LineAlignment = [System.Drawing.StringAlignment]::Center
+          $rect = New-Object System.Drawing.RectangleF(0, 0, 256, 256)
+          $g.DrawString("N", $font, $brush, $rect, $format)
+          $hIcon = $bmp.GetHicon()
+          $icon = [System.Drawing.Icon]::FromHandle($hIcon)
+          $stream = [System.IO.File]::Create((Join-Path $iconDir "icon.ico"))
+          $icon.Save($stream)
+          $stream.Dispose()
+          $icon.Dispose()
+          $g.Dispose()
+          $bmp.Dispose()
+          if (!(Test-Path (Join-Path $iconDir "icon.ico"))) { throw "Failed to generate icon.ico" }
+
       - name: Build NEXORA NSIS setup.exe
         run: npm run tauri -- build --target x86_64-pc-windows-msvc
 
