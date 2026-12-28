@@ -44,7 +44,7 @@ jobs:
       - name: Install frontend dependencies
         run: npm install
 
-      - name: Build NEXORA Windows installers
+      - name: Build NEXORA NSIS setup.exe
         run: npm run tauri -- build --target x86_64-pc-windows-msvc
 
       - name: Verify installer outputs
@@ -52,19 +52,18 @@ jobs:
         run: |
           $bundle = "src-tauri/target/x86_64-pc-windows-msvc/release/bundle"
           if (!(Test-Path $bundle)) { throw "Tauri bundle output directory was not created." }
-          $files = Get-ChildItem $bundle -Recurse -File | Where-Object { $_.Extension -in @(".msi", ".exe") -and $_.Length -gt 1MB }
-          if ($files.Count -eq 0) { throw "No valid-sized Windows installer (.msi/.exe) found." }
+          $files = Get-ChildItem $bundle -Recurse -File | Where-Object { $_.Extension -eq ".exe" -and $_.Length -gt 1MB }
+          if ($files.Count -eq 0) { throw "No valid-sized NSIS setup.exe found." }
           $files | ForEach-Object {
             Get-Item $_.FullName | Select-Object FullName, Length
             Get-FileHash $_.FullName -Algorithm SHA256
           }
 
-      - name: Upload Windows installers
+      - name: Upload NSIS setup.exe
         uses: actions/upload-artifact@v4
         with:
           name: NEXORA-Windows-x64-Preview-${{ github.run_number }}
           path: |
-            apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/**/*.msi
             apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/**/*.exe
           if-no-files-found: error
           retention-days: 14
