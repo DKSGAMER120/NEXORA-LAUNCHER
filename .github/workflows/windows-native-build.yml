@@ -1,0 +1,47 @@
+name: NEXORA Native Windows Build
+on:
+  push:
+    branches: [main]
+    paths: ["windows/**","installer/windows/**","scripts/**","shared/**",".github/workflows/windows-native-build.yml"]
+  pull_request:
+    paths: ["windows/**","installer/windows/**","scripts/**","shared/**",".github/workflows/windows-native-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nexora-native-windows
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore and build native WinUI app
+        run: |
+          dotnet restore windows/NEXORA.Launcher/NEXORA.Launcher.csproj
+          dotnet build windows/NEXORA.Launcher/NEXORA.Launcher.csproj -c Release -p:Platform=x64
+      - name: Publish self-contained Windows app
+        run: dotnet publish windows/NEXORA.Launcher/NEXORA.Launcher.csproj -c Release -r win-x64 --self-contained true -p:Platform=x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $exe = "windows/NEXORA.Launcher/bin/Release/net8.0-windows10.0.19041.0/win-x64/publish/NEXORA.Launcher.exe"
+          if (!(Test-Path $exe)) { throw "Published executable missing." }
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer/windows/NEXORA.iss
+          $installer = "artifacts/NEXORA-Launcher-Setup-Windows-x64-v1.0.0.exe"
+          if (!(Test-Path $installer)) { throw "Installer output missing." }
+          Get-Item $installer | Select-Object FullName,Length
+          Get-FileHash $installer -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-Native-Windows-x64-Installer
+          path: artifacts/NEXORA-Launcher-Setup-Windows-x64-v1.0.0.exe
+          if-no-files-found: error
+          retention-days: 14
