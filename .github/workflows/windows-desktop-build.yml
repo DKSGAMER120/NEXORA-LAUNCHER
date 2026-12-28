@@ -1,0 +1,72 @@
+name: NEXORA Windows Desktop Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/desktop/**"
+      - ".github/workflows/windows-desktop-build.yml"
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - ".github/workflows/windows-desktop-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nexora-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows-x64:
+    name: Build Windows x64 installer
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Build NEXORA Windows installers
+        run: npm run tauri -- build --target x86_64-pc-windows-msvc
+
+      - name: Verify installer outputs
+        shell: pwsh
+        run: |
+          $bundle = "src-tauri/target/x86_64-pc-windows-msvc/release/bundle"
+          if (!(Test-Path $bundle)) { throw "Tauri bundle output directory was not created." }
+          $files = Get-ChildItem $bundle -Recurse -File | Where-Object { $_.Extension -in @(".msi", ".exe") -and $_.Length -gt 1MB }
+          if ($files.Count -eq 0) { throw "No valid-sized Windows installer (.msi/.exe) found." }
+          $files | ForEach-Object {
+            Get-Item $_.FullName | Select-Object FullName, Length
+            Get-FileHash $_.FullName -Algorithm SHA256
+          }
+
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-Windows-x64-Preview-${{ github.run_number }}
+          path: |
+            apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/**/*.msi
+            apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/**/*.exe
+          if-no-files-found: error
+          retention-days: 14
