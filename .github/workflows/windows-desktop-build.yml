@@ -41,8 +41,23 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
+      - name: Cache Rust build dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            apps/desktop/src-tauri -> target
+          cache-on-failure: true
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.LOCALAPPDATA }}\\npm-cache
+          key: windows-npm-${{ runner.os }}-${{ hashFiles('apps/desktop/package.json') }}
+          restore-keys: |
+            windows-npm-${{ runner.os }}-
+
       - name: Install frontend dependencies
-        run: npm install
+        run: npm install --prefer-offline
 
       - name: Generate NEXORA Windows icon
         shell: pwsh
