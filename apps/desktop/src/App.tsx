@@ -1,93 +1,86 @@
 import { useState } from "react";
 import "./App.css";
 
-type Edition = "java" | "bedrock";
-type Profile = "ultra-low" | "balanced" | "max-fps";
-const navigation = ["Home", "Java Edition", "Bedrock", "Performance", "Settings"];
-const profiles: { id: Profile; name: string; detail: string; note: string }[] = [
-  { id: "ultra-low", name: "ECO MODE", detail: "For entry-level PCs", note: "Lower visual overhead" },
-  { id: "balanced", name: "BALANCED", detail: "Everyday gameplay", note: "Visuals + responsiveness" },
-  { id: "max-fps", name: "PERFORMANCE", detail: "Prioritise frame rate", note: "Reduced visual effects" },
+type Tab = "Home" | "Instances" | "Mods" | "Resource Packs" | "Screenshots" | "Settings";
+type Edition = "Java" | "Bedrock";
+type Profile = "Eco" | "Balanced" | "Performance";
+
+const tabs: { name: Tab; icon: string; group: string }[] = [
+  { name: "Home", icon: "⌂", group: "LIBRARY" },
+  { name: "Instances", icon: "▦", group: "LIBRARY" },
+  { name: "Mods", icon: "◇", group: "MANAGE" },
+  { name: "Resource Packs", icon: "▧", group: "MANAGE" },
+  { name: "Screenshots", icon: "▣", group: "MANAGE" },
+  { name: "Settings", icon: "⚙", group: "PREFERENCES" },
 ];
 
 function App() {
-  const [edition, setEdition] = useState<Edition>("java");
-  const [profile, setProfile] = useState<Profile>("ultra-low");
-  const [page, setPage] = useState("Home");
+  const [tab, setTab] = useState<Tab>("Home");
+  const [edition, setEdition] = useState<Edition>("Java");
+  const [profile, setProfile] = useState<Profile>("Eco");
+  const [instance, setInstance] = useState("Vanilla 1.21.x");
 
   return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-icon">N</div>
-          <div><h2>NEXORA</h2><span>GAME LAUNCHER</span></div>
-        </div>
-        <div className="nav-label">WORKSPACE</div>
-        <nav aria-label="Main navigation">
-          {navigation.map((item) => (
-            <button key={item} className={`nav-item ${page === item ? "active" : ""}`} onClick={() => setPage(item)}>
-              <span className="nav-symbol" aria-hidden="true">{item === "Home" ? "⌂" : item === "Settings" ? "⚙" : item === "Performance" ? "⌁" : "◈"}</span>
-              {item}
-            </button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom"><span className="online-dot" /><span>LOCAL PREVIEW · v0.1.0</span></div>
+    <div className="launcher">
+      <aside className="rail">
+        <div className="brand-mark">N</div>
+        <div className="brand-word">NEXORA<span>LAUNCHER</span></div>
+        <div className="rail-divider" />
+        {["LIBRARY", "MANAGE", "PREFERENCES"].map((group) => (
+          <div className="nav-group" key={group}>
+            <div className="nav-heading">{group}</div>
+            {tabs.filter((item) => item.group === group).map((item) => (
+              <button key={item.name} className={`rail-link ${tab === item.name ? "current" : ""}`} onClick={() => setTab(item.name)}>
+                <span className="rail-icon">{item.icon}</span><span>{item.name}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="rail-bottom"><span className="status-led" /> PREVIEW BUILD <b>0.1.0</b></div>
       </aside>
 
-      <main className="main-content">
-        <header className="topbar">
-          <div><span className="eyebrow">ENTER THE NEXT REALM</span><h1>{page}</h1></div>
-          <div className="profile-chip"><div className="avatar">P</div><span>PLAYER</span></div>
+      <main className="workspace">
+        <header className="appbar">
+          <div className="crumb">NEXORA <span>/</span> {tab.toUpperCase()}</div>
+          <div className="appbar-right"><span className="cloud-status"><i /> LOCAL GAME DIRECTORY</span><div className="user-avatar">P</div><span className="user-name">PLAYER</span></div>
         </header>
 
-        {page === "Home" || page === "Java Edition" || page === "Bedrock" ? (
+        {tab === "Home" ? (
           <>
-            <section className="hero">
-              <img className="hero-art" src="/images/nexora-voxel-world.svg" alt="Original voxel fantasy landscape with a glowing portal" fetchPriority="high" />
-              <div className="hero-shade" />
-              <div className="hero-copy">
-                <span className="eyebrow">WELCOME TO THE NEXT LEVEL</span>
-                <h2>YOUR GAME.<br />YOUR REALM.</h2>
-                <p>One launcher. Multiple editions. Built around your playstyle.</p>
-                <span className="build-label"><span className="live-pip" /> NEXORA LAUNCHER · DEVELOPMENT PREVIEW</span>
+            <section className="welcome">
+              <div className="welcome-image" />
+              <div className="welcome-overlay" />
+              <div className="welcome-content">
+                <div className="overline"><span className="tiny-spark">✦</span> ENTER THE NEXT REALM</div>
+                <h1>MAKE THIS<br /><em>WORLD YOURS.</em></h1>
+                <p>Your worlds, your mods, your rules. One carefully crafted home for Java Edition.</p>
+                <button className="outline-button" onClick={() => setTab("Instances")}>EXPLORE YOUR LIBRARY <span>↗</span></button>
               </div>
-              <span className="hero-tag">EXPLORE THE UNKNOWN</span>
+              <div className="welcome-caption">NEXORA WORLDS <span>01 / 04</span></div>
             </section>
 
-            <section className="section">
-              <div className="section-heading"><div><span className="eyebrow">GAME LIBRARY</span><h2>Choose your realm</h2></div><span className="section-note">SELECT AN EDITION</span></div>
-              <div className="edition-grid">
-                <button className={`edition-card java-card ${edition === "java" ? "selected" : ""}`} onClick={() => { setEdition("java"); setPage("Java Edition"); }}>
-                  <span className="edition-art java-art" aria-hidden="true"><span className="art-sun" /><span className="art-mountain" /><span className="art-tree" /></span>
-                  <span className="edition-content"><span className="edition-kicker">MODDING · SNAPSHOTS · SERVERS</span><span className="edition-name">JAVA EDITION</span><span className="edition-detail">Versions · Fabric · Forge · NeoForge</span><span className="selection">{edition === "java" ? "✓ SELECTED" : "OPEN EDITION"} <span>↗</span></span></span>
-                </button>
-                <button className={`edition-card bedrock-card ${edition === "bedrock" ? "selected" : ""}`} onClick={() => { setEdition("bedrock"); setPage("Bedrock"); }}>
-                  <span className="edition-art bedrock-art" aria-hidden="true"><span className="bedrock-crystal" /><span className="bedrock-hill" /></span>
-                  <span className="edition-content"><span className="edition-kicker">OFFICIAL INSTALLATION HANDOFF</span><span className="edition-name">BEDROCK EDITION</span><span className="edition-detail">Detect and open an installed copy</span><span className="selection">{edition === "bedrock" ? "✓ SELECTED" : "CHECK INSTALLATION"} <span>↗</span></span></span>
-                </button>
-              </div>
+            <section className="quick-row">
+              <div className="section-title"><div><span className="overline">READY WHEN YOU ARE</span><h2>Continue playing</h2></div><button className="text-button" onClick={() => setTab("Instances")}>ALL INSTANCES ↗</button></div>
+              <article className="instance-feature">
+                <div className="instance-thumb"><div className="thumb-sky" /><div className="thumb-mountain" /><div className="thumb-crystal" /></div>
+                <div className="instance-info"><div className="instance-type">JAVA EDITION <span className="instance-dot" /> LOCAL PROFILE</div><h3>{instance}</h3><p>Vanilla environment · Separate game directory</p><div className="instance-tags"><span>JAVA</span><span>1.21.x</span><span>{profile.toUpperCase()}</span></div></div>
+                <div className="instance-action"><span className="last-played">NOT LAUNCHED YET</span><button className="play-button" disabled title="Game launch integration is not implemented in this preview"><span>▶</span> PLAY</button></div>
+              </article>
             </section>
 
-            <section className="section">
-              <div className="section-heading"><div><span className="eyebrow">PERFORMANCE ENGINE</span><h2>Pick your system profile</h2></div><span className="section-note">NO FPS PROMISES · HARDWARE DEPENDENT</span></div>
-              <div className="profile-grid">
-                {profiles.map((item, index) => (
-                  <button key={item.id} className={`performance-card ${profile === item.id ? "selected" : ""}`} onClick={() => setProfile(item.id)}>
-                    <span className="profile-index">0{index + 1}</span><span className="profile-name">{item.name}</span><span className="profile-detail">{item.detail}</span><span className="profile-note">{item.note}</span><span className="selection">{profile === item.id ? "✓ ACTIVE PROFILE" : "SELECT PROFILE"}</span>
-                  </button>
-                ))}
-              </div>
+            <section className="lower-grid">
+              <div className="panel edition-panel"><div className="panel-head"><div><span className="overline">GAME EDITION</span><h2>Choose your platform</h2></div></div><div className="edition-switch"><button className={edition === "Java" ? "chosen" : ""} onClick={() => setEdition("Java")}><span className="edition-glyph java-glyph">J</span><span><b>Java Edition</b><small>Mods · Custom instances</small></span><i>{edition === "Java" ? "✓" : "↗"}</i></button><button className={edition === "Bedrock" ? "chosen" : ""} onClick={() => setEdition("Bedrock")}><span className="edition-glyph bedrock-glyph">B</span><span><b>Bedrock Edition</b><small>Open official installation</small></span><i>{edition === "Bedrock" ? "✓" : "↗"}</i></button></div></div>
+              <div className="panel performance-panel"><div className="panel-head"><div><span className="overline">SYSTEM PRESET</span><h2>Performance profile</h2></div><span className="tune-icon">⌁</span></div><div className="profile-options">{(["Eco", "Balanced", "Performance"] as Profile[]).map((item) => <button key={item} className={profile === item ? "picked" : ""} onClick={() => setProfile(item)}>{item}<span>{profile === item ? "●" : "○"}</span></button>)}</div><p className="panel-footnote">Presets are UI selections only in this preview. Hardware results vary.</p></div>
             </section>
 
-            <section className="launch-panel">
-              <div><span className="eyebrow">YOUR NEXT SESSION</span><h2>{edition === "java" ? "JAVA" : "BEDROCK"} EDITION</h2><p>Profile: {profiles.find((item) => item.id === profile)?.name} · Engine integration is still in development.</p></div>
-              <button className="launch-button" disabled title="Game engine integration is not available in this preview">ENGINE INTEGRATION IN PROGRESS</button>
-            </section>
+            <footer className="footer"><span>NEXORA LAUNCHER <b>·</b> INDEPENDENT COMMUNITY PROJECT</span><span>NOT AFFILIATED WITH MOJANG OR MICROSOFT</span></footer>
           </>
         ) : (
-          <section className="placeholder-panel"><span className="eyebrow">NEXORA MODULE</span><h2>{page}</h2><p>This module is planned for a future development milestone.</p></section>
+          <section className="module-view"><div className="overline">NEXORA WORKSPACE</div><h1>{tab}</h1><p>{tab === "Instances" ? "Your game profiles will live in the dedicated .nexora_minecraft directory." : "This management module is planned for the next launcher milestone."}</p>
+            {tab === "Instances" && <div className="panel instance-manager"><div className="panel-head"><div><span className="overline">GAME PROFILES</span><h2>My instances</h2></div><span className="count-pill">01 PROFILE</span></div><button className="instance-row" onClick={() => setInstance("Vanilla 1.21.x")}><span className="instance-mini">V</span><span><b>Vanilla 1.21.x</b><small>Java Edition · Isolated profile</small></span><span className="row-selected">SELECTED ✓</span></button><button className="create-instance" disabled>＋ CREATE INSTANCE · COMING SOON</button></div>}
+            {tab !== "Instances" && <div className="module-placeholder"><span className="placeholder-icon">✦</span><h2>COMING IN A FUTURE UPDATE</h2><p>We are building this module with safe, per-instance data management.</p></div>}
+          </section>
         )}
-        <footer><span>NEXORA · ENTER THE NEXT REALM</span><span>INDEPENDENT COMMUNITY PROJECT · NOT AFFILIATED WITH MOJANG OR MICROSOFT</span></footer>
       </main>
     </div>
   );
