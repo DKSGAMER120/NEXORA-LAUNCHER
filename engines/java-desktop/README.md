@@ -1,22 +1,27 @@
-# Windows Java Engine
+# NEXORA Windows Java Game Engine
 
-## Architecture
+## Integrated runtime
 
-NEXORA owns the interface and orchestration layer. The Java game engine is an adapter behind a stable interface.
+The Windows native launcher now uses **CmlLib.Core 4.1.0** as its Java Edition installation and launch backend (MIT licensed).
 
-Responsibilities:
-- Microsoft account authentication using an approved flow
-- Minecraft version metadata and asset/library resolution
-- Java runtime detection
-- Fabric, Forge and NeoForge compatibility
-- Instance and profile management
-- Launch process and log collection
-- Performance configuration and diagnostics
+Implemented in `windows/NEXORA.Launcher/Services/MinecraftGameEngine.cs`:
 
-## Candidate evaluation
+- Microsoft Java Edition account sign-in through `CmlLib.Core.Auth.Microsoft`
+- Official Minecraft version installation through CmlLib
+- Game library and asset resolution handled by the engine
+- JVM process construction and launch
+- Per-launch memory allocation
+- Isolated game root at `%APPDATA%\\.nexora_minecraft`
 
-Evaluate Prism Launcher and other compatible open-source components before reuse. Review current licenses, notices, trademark rules and distribution obligations. Do not copy code until the review is complete.
+## Security and licensing
 
-## Current status
+- Online play requires a Microsoft account with Minecraft: Java Edition entitlement.
+- NEXORA does not bundle Minecraft game assets or proprietary game files.
+- CmlLib.Core is a third-party dependency; its MIT license and upstream notices must be preserved.
+- Account tokens are managed by the authentication library; do not log tokens or include them in diagnostics.
 
-Architecture documentation only. Game launching is not connected.
+## Current scope
+
+Working code path: Microsoft sign-in -> selected vanilla version install -> game process launch.
+
+Not yet integrated: automated Fabric/Forge/NeoForge installer orchestration, NEXORA Client Java adapters, Microsoft account UI management, Android runtime bridge, Bedrock handoff, mod repository providers, and full end-to-end test against a licensed account. These remain visibly incomplete rather than simulated.
